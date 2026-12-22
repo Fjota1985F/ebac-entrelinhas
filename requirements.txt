@@ -2,3 +2,6 @@ Django>=6.1,<6.2
 djangorestframework
 Pillow
 gunicorn
+dj-database-url
+psycopg[binary]
+whitenoise

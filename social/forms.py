@@ -1,14 +1,10 @@
 from django import forms
-from .models import Profile, Post, Comment
+from .models import Post, Comment
 
 
-class ProfileForm(forms.ModelForm):
+class ProfileForm(forms.Form):
     name = forms.CharField(label='Nome público', required=False, max_length=150)
     photo = forms.ImageField(label='Foto de perfil', required=False)
-
-    class Meta:
-        model = Profile
-        fields = ['photo']
 
     def clean_photo(self):
         photo = self.cleaned_data['photo']

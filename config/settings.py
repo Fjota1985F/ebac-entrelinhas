@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
+import dj_database_url
 from secrets import token_urlsafe
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -139,6 +141,16 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 ALLOWED_HOSTS = ['localhost', '127.0.0.1'] + [
     host for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if host
 ]
+database_url = os.getenv('DATABASE_URL') or os.getenv('POSTGRES_URL')
+if database_url:
+    DATABASES['default'] = dj_database_url.parse(database_url, conn_max_age=0, ssl_require=True)
+if os.getenv('VERCEL'):
+    for variable in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+        host = os.getenv(variable)
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
+    if os.getenv('VERCEL_ENV') == 'production' and not database_url:
+        raise RuntimeError('Configure um banco PostgreSQL antes de publicar.')
 if not DEBUG:
     SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

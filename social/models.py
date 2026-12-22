@@ -6,7 +6,8 @@ User = settings.AUTH_USER_MODEL
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
-    photo = models.ImageField(upload_to='profiles/', blank=True)
+    photo = models.BinaryField(blank=True, default=bytes)
+    photo_type = models.CharField(max_length=20, blank=True)
 
 
 class Follow(models.Model):

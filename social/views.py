@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from .forms import CommentForm, PostForm, ProfileForm
@@ -23,11 +24,16 @@ def profile_edit(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     form = ProfileForm(
         request.POST if request.method == 'POST' else None, request.FILES,
-        instance=profile, initial={'name': request.user.first_name},
+        initial={'name': request.user.first_name},
     )
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
-            form.save()
+            photo = form.cleaned_data['photo']
+            if photo:
+                profile.photo = photo.read()
+                profile.photo_type = {'PNG': 'image/png', 'JPEG': 'image/jpeg',
+                                      'WEBP': 'image/webp'}[photo.image.format]
+                profile.save(update_fields=['photo', 'photo_type'])
             if 'name' in request.POST:
                 request.user.first_name = form.cleaned_data['name']
                 request.user.save(update_fields=['first_name'])
@@ -38,7 +44,7 @@ def profile_edit(request):
 
 
 def entries(posts):
-    return posts.select_related('author', 'author__profile').prefetch_related('likes', 'comments__author')
+    return posts.select_related('author').prefetch_related('likes', 'comments__author')
 
 
 @login_required
@@ -62,7 +68,7 @@ def discover(request):
 @login_required
 def person(request, username):
     user = get_object_or_404(User, username=username)
-    profile, _ = Profile.objects.get_or_create(user=user)
+    profile = Profile.objects.filter(user=user).defer('photo').first()
     return render(request, 'social/feed.html', {
         'heading': user.first_name or user.username,
         'person': user, 'profile': profile, 'posts': entries(user.posts.all()),
@@ -121,3 +127,13 @@ def interact(request, pk):
                 'heading': 'Comentar', 'form': form,
             }, status=400)
     return redirect('person', username=post.author.username)
+
+
+@login_required
+def photo(request, username):
+    profile = get_object_or_404(Profile, user__username=username)
+    if not profile.photo:
+        raise Http404
+    response = HttpResponse(bytes(profile.photo), content_type=profile.photo_type)
+    response['Cache-Control'] = 'private, max-age=300'
+    return response

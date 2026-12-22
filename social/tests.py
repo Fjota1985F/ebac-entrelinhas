@@ -48,3 +48,18 @@ class SocialTests(TestCase):
             'password2': 'teste-forte-pacote-93',
         }).status_code, 302)
         self.assertTrue(User.objects.get(username='minhaconta').check_password('teste-forte-pacote-93'))
+
+
+    def test_profile_photo_is_validated_and_served(self):
+        from io import BytesIO
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        file = BytesIO()
+        Image.new('RGB', (16, 16), 'white').save(file, format='PNG')
+        photo = SimpleUploadedFile('avatar.png', file.getvalue(), 'image/png')
+        response = self.client.post('/profile/edit/', {'name':'Leitor', 'photo': photo})
+        self.assertEqual(response.status_code, 302)
+        response = self.client.get('/people/leitor/photo/')
+        self.assertEqual(response['Content-Type'], 'image/png')
+        self.assertEqual(response.content, file.getvalue())

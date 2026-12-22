@@ -2,7 +2,7 @@
 {% block content %}
 <h1>{{ heading }}</h1>
 {% if person %}
-<div class="panel">{% if profile.photo %}<img width="72" height="72" src="{{ profile.photo.url }}" alt="Foto do perfil">{% endif %}
+<div class="panel">{% if profile.photo_type %}<img width="72" height="72" src="{% url 'photo' person.username %}" alt="Foto do perfil">{% endif %}
 <p>@{{ person.username }}</p>
 {% if person == user %}<a href="{% url 'profile_edit' %}">Editar perfil</a>
 {% else %}<form method="post" action="{% url 'follow' person.username %}">{% csrf_token %}
