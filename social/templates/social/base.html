@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrelinhas</title><style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f4f1e7;color:#252e21;font:16px/1.5 system-ui}a{color:#38563e;text-underline-offset:4px}
+header{background:#e4ebd8;border-bottom:1px solid #bcc9af}header>div,main{max-width:900px;margin:auto;padding:22px 5vw}header>div,nav{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between}
+.brand{font:32px Georgia;color:#252e21;text-decoration:none}.panel,article{background:#fffdf7;border:1px solid #d6dbc9;border-radius:14px;padding:20px;margin:18px 0}h1{font:clamp(38px,6vw,70px)/1 Georgia;font-weight:400;margin:30px 0}
+article p{white-space:pre-wrap;overflow-wrap:anywhere}input,textarea,button{font:inherit}input:not([type=checkbox]),textarea{width:100%;padding:9px;border:1px solid #8b9a83;border-radius:6px}button{cursor:pointer;border:1px solid #6b8767;border-radius:8px;padding:7px 12px;background:#e1ead9;color:#22381f}
+button.primary{background:#30583a;color:white}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.quiet{color:#586654;font-size:.9rem}img{border-radius:50%;object-fit:cover}.errorlist{color:#9c2e25}footer{padding:20px 0}
+</style></head><body>
+<header><div><a href="{% url 'feed' %}" class="brand">Entrelinhas</a><nav>
+{% if user.is_authenticated %}<a href="{% url 'discover' %}">Pessoas</a><a href="{% url 'person' user.username %}">Meu perfil</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sair</button></form>
+{% else %}<a href="{% url 'login' %}">Entrar</a><a href="{% url 'signup' %}">Criar conta</a>{% endif %}
+</nav></div></header><main>{% block content %}{% endblock %}</main></body></html>

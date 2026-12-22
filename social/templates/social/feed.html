@@ -1,0 +1,26 @@
+{% extends 'social/base.html' %}
+{% block content %}
+<h1>{{ heading }}</h1>
+{% if person %}
+<div class="panel">{% if profile.photo %}<img width="72" height="72" src="{{ profile.photo.url }}" alt="Foto do perfil">{% endif %}
+<p>@{{ person.username }}</p>
+{% if person == user %}<a href="{% url 'profile_edit' %}">Editar perfil</a>
+{% else %}<form method="post" action="{% url 'follow' person.username %}">{% csrf_token %}
+{% if following %}<button name="action" value="remove">Deixar de seguir</button>{% else %}<button class="primary" name="action" value="add">Seguir</button>{% endif %}
+</form>{% endif %}
+<p>Seguidores · {% for p in followers %}<a href="{% url 'person' p.username %}">{{ p.username }}</a> {% empty %}Nenhum{% endfor %}</p>
+<p>Seguindo · {% for p in following_users %}<a href="{% url 'person' p.username %}">{{ p.username }}</a> {% empty %}Ninguém{% endfor %}</p></div>
+{% endif %}
+{% if form %}<form class="panel" method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">Publicar</button></form>{% endif %}
+{% for post in posts %}<article>
+<div class="quiet"><a href="{% url 'person' post.author.username %}">@{{ post.author.username }}</a> · {{ post.created|date:'d/m/Y H:i' }}</div>
+<p>{{ post.text }}</p>
+<div class="controls">
+<form method="post" action="{% url 'interact' post.pk %}">{% csrf_token %}<button name="action" value="{% if user in post.likes.all %}unlike{% else %}like{% endif %}">{% if user in post.likes.all %}Descurtir{% else %}Curtir{% endif %} · {{ post.likes.count }}</button></form>
+{% if post.author == user %}<a href="{% url 'edit_post' post.pk %}">Editar</a>
+<form method="post" action="{% url 'delete_post' post.pk %}">{% csrf_token %}<button>Excluir</button></form>{% endif %}
+</div>
+{% for comment in post.comments.all %}<p><strong>@{{ comment.author.username }}</strong> {{ comment.text }}</p>{% endfor %}
+<form method="post" action="{% url 'interact' post.pk %}">{% csrf_token %}<p><label>Comentário<input name="text" maxlength="280" required></label></p><button name="action" value="comment">Comentar</button></form>
+</article>{% empty %}<p>Ainda não há publicações aqui.</p>{% endfor %}
+{% endblock %}
